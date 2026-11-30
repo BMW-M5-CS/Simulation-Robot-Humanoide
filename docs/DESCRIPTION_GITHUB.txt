@@ -1,5 +1,3 @@
-Description courte proposée pour le champ Description du dépôt GitHub :
+Description du dépôt GitHub :
 
-Simulation d’un robot humanoïde sous MuJoCo et Python : vision par caméra, suivi d’objet, préparation de la locomotion, équilibre, puis apprentissage par renforcement et préhension.
-
-Le champ Description du dépôt est une métadonnée distincte du README. Ce fichier conserve le texte proposé si la métadonnée ne peut pas être modifiée avec les outils disponibles.
+Simulation d’un robot humanoïde sous Python et MuJoCo : vision par caméra, détection et suivi d’un cube rouge par le cou et la tête. Développement progressif prévu de l’équilibre, de la locomotion et de la préhension, puis de l’apprentissage par renforcement.
