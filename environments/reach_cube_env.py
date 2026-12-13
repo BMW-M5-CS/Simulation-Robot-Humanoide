@@ -38,6 +38,9 @@ POSE_REPOS_GAUCHE = {"left_shoulder_lift_motor": -1.2,
                      "left_shoulder_swing_motor": 0.0,
                      "left_elbow_motor": 0.0}
 SEUIL_SUCCES = 0.05          # metres
+# Les cibles doivent etre visibles par robot_camera (champ vertical +-37 deg, cou +-45 deg) :
+ELEVATION_MIN_DEG = -30.0    # angle vers le bas, vu depuis la camera
+AZIMUT_MAX_DEG = 40.0        # angle sur le cote, vu depuis la camera
 PAS_ACTION = 0.10            # radians de variation de consigne par decision (action = +-1)
 SOUS_PAS = 5                 # pas de simulation par decision (5 x 0.01 s = 0.05 s)
 DUREE_MAX = 100              # decisions par episode (5 s)
@@ -97,8 +100,11 @@ class ReachCubeEnv(gym.Env):
         """Cibles = positions que la main peut vraiment atteindre (cinematique directe),
         devant le robot et sans collision du bras avec le corps."""
         d = mujoco.MjData(self.model)
+        mujoco.mj_forward(self.model, d)
+        id_cam = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_CAMERA, "robot_camera")
+        pos_cam = d.cam_xpos[id_cam].copy()
         cibles = []
-        for _ in range(4000):
+        for _ in range(15000):
             d.qpos[:] = 0
             for a, (lo, hi) in zip(self.adr_q, self.jrange):
                 d.qpos[a] = self.rng.uniform(lo, hi)
@@ -107,6 +113,11 @@ class ReachCubeEnv(gym.Env):
             if p[0] < 0.25 or p[1] > -0.05 or p[2] < 1.0 or p[2] > 1.75:   # devant, cote droit, hauteur raisonnable
                 continue
             if d.ncon > 8:       # 8 contacts permanents existent deja dans le modele
+                continue
+            v = p - pos_cam      # la cible doit etre dans le champ de vision de la camera
+            elevation = np.degrees(np.arctan2(v[2], np.hypot(v[0], v[1])))
+            azimut = np.degrees(np.arctan2(v[1], v[0]))
+            if elevation < ELEVATION_MIN_DEG or abs(azimut) > AZIMUT_MAX_DEG:
                 continue
             cibles.append(p.copy())
         if len(cibles) < 50:
